@@ -541,6 +541,17 @@ html.ns-docked .site-footer { display: none; }
   .ns-scrim { display: none; }
 }
 
+/* On a desktop, the card opens from the top-right corner. A desktop is a wide
+   screen with a mouse: hover + a fine pointer. Phones and tablets are touch, so
+   they keep the bottom (the sheet on a phone, the bottom-right card on a tablet),
+   where the thumb already is. The footer itself is untouched: this moves only
+   the card that opens, which lives in its own fixed anchor. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .ns-dock-root { top: var(--d-gap); bottom: auto; }
+  /* It drops in from above now, rather than rising from below. */
+  .ns-panel { transform: translateY(-16px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ns-panel, .ns-scrim { transition: none; }
   .ns-footer-links a:hover, .ns-row:hover, .ns-cta-mail:hover { transform: none; }
