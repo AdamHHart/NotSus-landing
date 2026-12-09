@@ -261,6 +261,155 @@
         return a;
     }
 
+    // ---- The download widget --------------------------------------------
+    //
+    // It used to open as the list of every device. Now it reads the device the
+    // visitor is on, starts that file at once, and shows the few steps to
+    // install it. The full list is still here, one tap behind "See all", so a
+    // wrong guess (or a parent downloading for a different machine) costs
+    // nothing and nobody is sent to a page to get a file.
+
+    // Brief steps, per device. **bold** marks the word to land on, the same
+    // emphasis the rest of the dock uses. No version numbers: the files carry
+    // none, so neither does the copy.
+    var STEPS = {
+        mac: [
+            'Open the downloaded **.dmg** file.',
+            'Drag **NotSus** into your Applications folder.',
+            'Open it from Applications. The first time, right-click and choose **Open**.'
+        ],
+        windows: [
+            'Open the downloaded **.exe** file.',
+            'If Windows warns you, click **More info**, then **Run anyway**.',
+            'Follow the installer, then open NotSus.'
+        ],
+        linux: [
+            'Open the downloaded **.AppImage** file.',
+            'Allow it to run as a program (right-click, Properties, Permissions), or **chmod +x** it.',
+            'Double-click to open it.'
+        ],
+        android: [
+            'Open the downloaded **.apk** file.',
+            'If your tablet asks, allow installs from **this source**.',
+            'Tap **Install**, then open NotSus.'
+        ]
+    };
+
+    // The device this visitor is on, read only to pick a default. navigator is
+    // read defensively: the dock's own test harness runs this file with none,
+    // and when it cannot be read the widget falls back to the full list.
+    function detectPlatform() {
+        var ua = '', touch = 0;
+        try { ua = (navigator && navigator.userAgent) || ''; } catch (e) {}
+        try { touch = (navigator && navigator.maxTouchPoints) || 0; } catch (e) {}
+        if (!ua) return null;
+        // iPadOS 13+ reports itself as a Mac; the touch points give it away.
+        if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && touch > 1)) return 'ipad';
+        if (/iPhone|iPod/i.test(ua)) return 'ipad';   // no phone build; same early-access path
+        if (/Android/i.test(ua)) return 'android';
+        if (/Windows|Win32|Win64/i.test(ua)) return 'windows';
+        if (/Macintosh|Mac OS X/i.test(ua)) return 'mac';   // Apple Silicon by default
+        if (/Linux|X11|CrOS/i.test(ua)) return 'linux';
+        return null;
+    }
+
+    function platformByKey(key) {
+        for (var i = 0; i < PLATFORMS.length; i++) {
+            if (PLATFORMS[i].platform === key) return PLATFORMS[i];
+        }
+        return null;
+    }
+
+    // Start the file without taking the page away. A hidden iframe, because
+    // /download/:platform redirects: to the file (which downloads and leaves
+    // the frame be) or, if the human check is on, to a page (which loads unseen
+    // inside the frame). Either way the visitor stays on this page.
+    function startDownload(platform) {
+        try {
+            if (typeof gtag === 'function') {
+                gtag('event', 'installer_download', { app_platform: platform });
+            }
+        } catch (e) {}
+        try {
+            var f = el('iframe');
+            f.style.display = 'none';
+            f.setAttribute('aria-hidden', 'true');
+            f.src = '/download/' + platform;
+            document.body.appendChild(f);
+            setTimeout(function () { if (f.remove) f.remove(); }, 60000);
+        } catch (e) {}
+    }
+
+    function inlineLink(before, href, text) {
+        var p = el('p', 'ns-small');
+        p.appendChild(document.createTextNode(before));
+        var a = el('a', 'ns-inline');
+        a.href = href;
+        a.appendChild(document.createTextNode(text));
+        p.appendChild(a);
+        return p;
+    }
+
+    function seeAllButton(list) {
+        var b = el('button', 'ns-more');
+        b.type = 'button';
+        b.textContent = 'Not your device? See all';
+        b.addEventListener('click', function () {
+            list.hidden = false;
+            if (b.remove) b.remove();
+        });
+        return b;
+    }
+
+    function buildDownload() {
+        var wrap = el('div', 'ns-dl');
+        var detected = detectPlatform();
+
+        // Every device, always in the page so the full list is one tap away.
+        // Hidden when we could place the visitor, shown when we could not.
+        var all = el('div', 'ns-list ns-dl-all');
+        PLATFORMS.forEach(function (p) { all.appendChild(deviceRow(p)); });
+
+        // iPad and iPhone have no file yet, so do not pretend to hand one over.
+        if (detected === 'ipad') {
+            wrap.appendChild(el('p', 'ns-lead', rich('**NotSus for iPad** is in early access.')));
+            wrap.appendChild(el('p', 'ns-small', 'Write to us and we will send it over.'));
+            var mail = el('a', 'ns-cta-mail');
+            mail.href = IPAD_MAILTO;
+            mail.appendChild(el('span', null, 'Ask for iPad access'));
+            mail.appendChild(el('span', 'ns-chip', ICON.arrow));
+            wrap.appendChild(mail);
+            all.hidden = true;
+            wrap.appendChild(seeAllButton(all));
+            wrap.appendChild(all);
+            return wrap;
+        }
+
+        // A device we know and have a file for: start it, then show the steps.
+        if (detected && STEPS[detected]) {
+            var p = platformByKey(detected);
+            startDownload(detected);
+            wrap.appendChild(el('p', 'ns-lead', 'Downloading for ' + (p ? p.label : 'your device') + '…'));
+            wrap.appendChild(el('p', 'ns-small', 'Your download should be starting. Then:'));
+            var ol = el('ol', 'ns-steps');
+            STEPS[detected].forEach(function (s) { ol.appendChild(el('li', null, rich(s))); });
+            wrap.appendChild(ol);
+            if (detected === 'mac') {
+                wrap.appendChild(inlineLink('On an older Intel Mac? ', '/download/macIntel', 'Get the Intel build'));
+            }
+            wrap.appendChild(inlineLink('Download did not start? ', '/download/' + detected, 'Download again'));
+            all.hidden = true;
+            wrap.appendChild(seeAllButton(all));
+            wrap.appendChild(all);
+            return wrap;
+        }
+
+        // We could not tell. Offer the plain list, as before.
+        wrap.appendChild(el('p', 'ns-step', 'Which device will your child use?'));
+        wrap.appendChild(all);
+        return wrap;
+    }
+
     /**
      * A copy baked into the page, if there is one.
      *
@@ -371,12 +520,11 @@
             });
         }
 
-        // The same device list the download card offers, here rather than on
-        // a page of its own, so nobody has to leave to get the file.
+        // The download, here rather than on a page of its own: the visitor's
+        // own device, started, with the steps to install it, and the full list
+        // one tap behind "See all".
         if (item.devices) {
-            var list = el('div', 'ns-list');
-            PLATFORMS.forEach(function (p) { list.appendChild(deviceRow(p)); });
-            body.appendChild(list);
+            body.appendChild(buildDownload());
         }
 
         // One row each, the same row the devices and the resources use. They

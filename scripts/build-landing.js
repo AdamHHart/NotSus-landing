@@ -148,7 +148,7 @@ const html = `<!DOCTYPE html>
   <div class="wrap">
     <a class="brand" href="/"><img src="${stamp('public/logo-120.png')}" width="28" height="28" alt=""> NotSus.net</a>
     <span class="spacer"></span>
-    <a class="btn btn-ghost btn-sm" href="/downloads">Download</a>
+    <a class="btn btn-ghost btn-sm" href="/downloads" data-panel="download">Download</a>
   </div>
 </header>
 
@@ -160,7 +160,7 @@ const html = `<!DOCTYPE html>
       <h1>What our kids do online will shape who they become.</h1>
       <p class="sub">Say goodbye to feeds, ads, and algorithms. The NotSus browser gives kids tools for learning and building. You choose what's on, and set the time limits.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="/downloads">Download The NotSus Browser</a>
+        <a class="btn btn-primary" href="/downloads" data-panel="download">Download The NotSus Browser</a>
         <span class="micro">Free. Mac, Windows, iPad, Android.</span>
       </div>
     </div>
@@ -291,7 +291,7 @@ ${demoSections}
   <div class="wrap">
     <div class="cta-card">
       <h2>Give your kids a better environment, designed to drive curiosity and creativity.</h2>
-      <a class="btn btn-primary" href="/downloads">Download The NotSus Browser</a>
+      <a class="btn btn-primary" href="/downloads" data-panel="download">Download The NotSus Browser</a>
       <span class="micro">Free &middot; Mac, Windows, iPad, Android</span>
     </div>
   </div>

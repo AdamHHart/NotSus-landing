@@ -394,7 +394,7 @@ html.ns-docked .site-footer { display: none; }
 /* The two ways in, written out. They say what the card says, in the same
    order, so a parent who reads About and a parent who opens the card are
    not told two different things. */
-.ns-ways[hidden], .ns-picks[hidden] { display: none; }
+.ns-ways[hidden], .ns-picks[hidden], .ns-dl-all[hidden] { display: none; }
 .ns-tier {
   display: flex;
   flex-direction: column;
@@ -473,6 +473,28 @@ html.ns-docked .site-footer { display: none; }
   transition: background var(--d-fast), color var(--d-fast), border-color var(--d-fast);
 }
 .ns-more:hover { background: var(--d-primary); border-color: var(--d-primary); color: #06120d; }
+
+/* The download steps: a short numbered list, the device's own install. */
+.ns-steps {
+  margin: 0.1rem 0 0.3rem;
+  padding-left: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.ns-steps li {
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--d-text-2);
+}
+.ns-steps li::marker { color: var(--d-primary-hi); font-weight: 700; }
+/* A link inside a line of small text. */
+.ns-inline {
+  color: var(--d-primary-hi);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ns-inline:hover { color: var(--d-cream); }
 
 /* ---------------------------------------------------------------- a phone */
 
