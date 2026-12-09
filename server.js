@@ -142,11 +142,12 @@ app.use(express.json());
 // would have broken /blog/, /tools/ and /podcast/, which rely on it finding
 // their index.html. Ordering fixes one path and leaves the rest alone.
 //
-// The rebuilt home screen is the default from 2026-11-07. HOME_PAGE=classic
-// puts the old page back, and HOME_PAGE=landing serves the marketing redesign
-// (landing/index.html, built by scripts/build-landing.js). All three switch
-// from the Render dashboard without a deploy; the default stays the replica.
-const HOME_PAGE = (process.env.HOME_PAGE || 'replica').toLowerCase();
+// The marketing landing page (landing/index.html, built by
+// scripts/build-landing.js) is the default from 2026-12-08. HOME_PAGE=replica
+// serves the browser-home replica (home/index.html, the default before then),
+// and HOME_PAGE=classic puts the old hand-written page back. All three switch
+// from the Render dashboard without a deploy.
+const HOME_PAGE = (process.env.HOME_PAGE || 'landing').toLowerCase();
 
 app.get('/', (req, res) => {
     if (HOME_PAGE === 'classic') {
