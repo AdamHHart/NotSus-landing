@@ -751,6 +751,7 @@
             root.querySelectorAll && Array.prototype.slice.call(root.querySelectorAll('.ns-panel')).forEach(function (p) {
                 p.parentNode.removeChild(p);
             });
+            if (root.removeAttribute) root.removeAttribute('data-panel');
             scrim.hidden = true;
             scrim.classList.remove('is-in');
             Array.prototype.slice.call(document.querySelectorAll('.ns-footer-links a')).forEach(function (a) {
@@ -778,6 +779,11 @@
             panel.appendChild(head);
             panel.appendChild(bodyFor(item));
             root.appendChild(panel);
+            // Which widget is open, so the CSS can place it. The download card
+            // drops from the top-right on a desktop (near the header button it
+            // comes from); every other footer widget opens in the bottom-right
+            // corner, by the footer it was clicked from.
+            root.setAttribute('data-panel', item.key);
 
             scrim.hidden = false;
             requestAnimationFrame(function () {
