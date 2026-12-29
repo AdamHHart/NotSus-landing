@@ -552,9 +552,9 @@ html.ns-docked .site-footer { display: none; }
    so only the download card gets the top treatment. The footer itself is
    untouched: this moves only the card that opens, in its own fixed anchor. */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .ns-dock-root[data-panel="download"] { top: var(--d-gap); bottom: auto; }
+  .ns-dock-root[data-open="download"] { top: var(--d-gap); bottom: auto; }
   /* It drops in from above now, rather than rising from below. */
-  .ns-dock-root[data-panel="download"] .ns-panel { transform: translateY(-16px); }
+  .ns-dock-root[data-open="download"] .ns-panel { transform: translateY(-16px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
